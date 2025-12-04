@@ -25,6 +25,7 @@ class SudokuGenerator:
     def __init__(self, row_length, removed_cells):
         self.row_length=row_length
         self.removed_cells=removed_cells
+        #initalizes empty board
         self.board=[[0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0]]
         self.box_length= int(math.sqrt(self.row_length))
 
@@ -35,7 +36,7 @@ class SudokuGenerator:
 	Return: list[list]
     '''
     def get_board(self):
-        return(self.board)
+        return [row[:] for row in self.board] # deep copy of the board
 
     '''
 	Displays the board to the console
@@ -112,7 +113,9 @@ class SudokuGenerator:
 	Return: boolean
     '''
     def is_valid(self, row, col, num):
+        #row-row%3 and col-col%3 ensure that the box checked is one of the 9 valid boxes
         return self.valid_in_row(row, num) and self.valid_in_col(col,num) and self.valid_in_box(row-row%3,col-col%3,num)
+
 
     '''
     Fills the specified 3x3 box with values
@@ -131,6 +134,7 @@ class SudokuGenerator:
 
                 num=random.randint(0,len(numlist)-1)
                 self.board[i][j]= numlist[num]
+                #ensures numbers are only used once
                 numlist.remove(numlist[num])
     
     '''
@@ -214,6 +218,7 @@ class SudokuGenerator:
         while removed<self.removed_cells:
             x= random.randint(0,8)
             y = random.randint(0, 8)
+            #ensures removed values are not selected twice
             if self.board[x][y] != 0:
                 self.board[x][y]=0
                 removed+=1
@@ -235,10 +240,11 @@ removed is the number of cells to clear (set to 0)
 
 Return: list[list] (a 2D Python list to represent the board)
 '''
+
 def generate_sudoku(size, removed):
     sudoku = SudokuGenerator(size, removed)
     sudoku.fill_values()
-    solution = [row[:] for row in sudoku.get_board()]  # deep copy of solved board
+    board = sudoku.get_board()
     sudoku.remove_cells()
     puzzle = sudoku.get_board()
-    return puzzle, solution
+    return puzzle, board
